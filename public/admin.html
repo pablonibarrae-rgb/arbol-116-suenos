@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Árbol 116 Sueños</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- Ingreso -->
+<section id="v-login" class="login" hidden>
+  <form id="f-login" class="caja">
+    <img src="img/favicon.svg" alt="" width="56" height="56">
+    <h1>Panel de organizadores</h1>
+    <p>El Árbol de los 116 Sueños</p>
+    <label for="l-user">Usuario</label>
+    <input id="l-user" name="usuario" autocomplete="username" required>
+    <label for="l-pass">Contraseña</label>
+    <input id="l-pass" name="clave" type="password" autocomplete="current-password" required>
+    <p class="msg-error" id="l-error" role="alert" hidden></p>
+    <button class="btn prim" type="submit">Ingresar</button>
+    <a href="./" class="volver">← Volver al árbol</a>
+  </form>
+</section>
+
+<!-- Panel -->
+<div id="v-panel" hidden>
+  <header class="barra">
+    <div class="marca"><img src="img/favicon.svg" alt="" width="34" height="34"><div><b>Árbol de los 116 Sueños</b><span id="p-org"></span></div></div>
+    <div class="barra-acc">
+      <button class="btn ghost" id="b-notif" type="button" hidden>Activar avisos</button>
+      <a class="btn ghost" href="./" target="_blank" rel="noopener">Ver árbol</a>
+      <a class="btn ghost" href="api/admin/exportar.xlsx">Exportar a Excel</a>
+      <button class="btn ghost" id="b-salir" type="button">Salir (<span id="p-user"></span>)</button>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="resumen" aria-selected="true">Resumen</button>
+    <button role="tab" data-tab="inscripciones">Inscripciones <span class="badge" id="badge-pend" hidden></span></button>
+    <button role="tab" data-tab="ninos">Niños</button>
+    <button role="tab" data-tab="importar">Importar</button>
+    <button role="tab" data-tab="config">Configuración</button>
+  </nav>
+
+  <main class="contenido">
+    <!-- RESUMEN -->
+    <section data-panel="resumen">
+      <div class="kpis" id="kpis"></div>
+      <div class="barra-avance"><div id="avance-fill"></div></div>
+      <div class="grid2">
+        <div class="card">
+          <h2>Inscripciones por confirmar</h2>
+          <ul class="lista" id="r-pend"></ul>
+        </div>
+        <div class="card">
+          <h2>Regalos pendientes de recepción</h2>
+          <ul class="lista" id="r-regalos"></ul>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Fichas por completar</h2>
+        <p id="r-incompletas" class="nota"></p>
+      </div>
+    </section>
+
+    <!-- INSCRIPCIONES -->
+    <section data-panel="inscripciones" hidden>
+      <div class="filtros">
+        <div class="chips" id="ins-chips">
+          <button data-f="activas" class="on">Activas</button>
+          <button data-f="pendiente">Pendientes</button>
+          <button data-f="confirmada">Regalo por recibir</button>
+          <button data-f="recibida">Recibidas</button>
+          <button data-f="cancelada">Canceladas</button>
+          <button data-f="todas">Todas</button>
+        </div>
+        <input type="search" id="ins-buscar" placeholder="Buscar nombre, correo, código o N° niño" aria-label="Buscar inscripciones">
+      </div>
+      <div class="card sin-pad"><div class="tabla-wrap"><table class="stack" id="t-ins">
+        <thead><tr><th>Código</th><th>Niño</th><th>Padrino / madrina</th><th>Contacto</th><th>Regalo</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead>
+        <tbody></tbody></table></div>
+        <p class="vacio" id="ins-vacio" hidden>No hay inscripciones con este filtro.</p>
+      </div>
+    </section>
+
+    <!-- NIÑOS -->
+    <section data-panel="ninos" hidden>
+      <div class="filtros">
+        <input type="number" id="n-num" min="1" max="116" placeholder="N°" aria-label="Buscar por número" class="corto">
+        <input type="number" id="n-edad-min" min="0" max="18" placeholder="Edad desde" aria-label="Edad desde" class="corto">
+        <input type="number" id="n-edad-max" min="0" max="18" placeholder="Edad hasta" aria-label="Edad hasta" class="corto">
+        <select id="n-estado" aria-label="Filtrar por estado">
+          <option value="">Todos los estados</option><option value="disponible">Disponible</option><option value="pendiente">Pendiente</option>
+          <option value="apadrinado">Apadrinado</option><option value="recibido">Regalo recibido</option><option value="incompleta">Ficha incompleta</option>
+        </select>
+        <span class="nota" id="n-cuenta"></span>
+      </div>
+      <div class="card sin-pad"><div class="tabla-wrap"><table class="stack" id="t-ninos">
+        <thead><tr><th>N°</th><th>Nombre / seudónimo</th><th>Edad</th><th>Regalo deseado</th><th>Talla</th><th>Estado</th><th>Padrino</th><th></th></tr></thead>
+        <tbody></tbody></table></div></div>
+    </section>
+
+    <!-- IMPORTAR -->
+    <section data-panel="importar" hidden>
+      <div class="card">
+        <h2>Importar fichas desde Excel o CSV</h2>
+        <ol class="pasos">
+          <li>Descarga la plantilla con los 116 números (incluye los datos actuales).</li>
+          <li>Completa las columnas: Nombre de pila o seudónimo, Edad, Regalo deseado, Gustos e intereses, Talla ropa/calzado, Información complementaria.</li>
+          <li>Sube el archivo, revisa la vista previa y aplica. Las celdas vacías no borran datos existentes.</li>
+        </ol>
+        <p><a class="btn sec" href="api/admin/plantilla.xlsx">Descargar plantilla (.xlsx)</a></p>
+        <label class="subir"><input type="file" id="imp-archivo" accept=".xlsx,.csv,.txt"><span>Elegir archivo .xlsx o .csv</span></label>
+        <div id="imp-res" hidden></div>
+        <p class="nota aviso-priv">Recuerda: no incluyas apellidos, RUT, domicilios ni fotografías de los niños.</p>
+      </div>
+    </section>
+
+    <!-- CONFIGURACIÓN -->
+    <section data-panel="config" hidden>
+      <form id="f-config" class="card">
+        <h2>Organización y entrega</h2>
+        <div class="grid2 campos">
+          <label>Nombre de la organización<input name="org_nombre" maxlength="120"></label>
+          <div class="logo-campo">
+            <span class="lbl">Logotipo</span>
+            <div class="logo-fila"><img id="cfg-logo-prev" alt="Vista previa del logo" hidden><label class="btn sec mini">Subir logo<input type="file" id="cfg-logo" accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" class="btn ghost-d mini" id="cfg-logo-quitar">Quitar</button></div>
+          </div>
+          <label>Fecha límite de entrega<input name="fecha_limite" type="date"></label>
+          <label>Lugar de entrega<input name="lugar_entrega" maxlength="300" placeholder="Ej: Gimnasio de la sede, lunes a viernes 09:00–16:00"></label>
+          <label class="ancho">Instrucciones de entrega (opcional)<textarea name="info_entrega" rows="2" maxlength="1000" placeholder="Ej: entregar el regalo envuelto y con el número del niño visible"></textarea></label>
+        </div>
+        <h2>Contacto público</h2>
+        <div class="grid2 campos">
+          <label>Nombre de contacto<input name="contacto_nombre" maxlength="120"></label>
+          <label>Teléfono<input name="contacto_telefono" maxlength="40"></label>
+          <label>WhatsApp<input name="contacto_whatsapp" maxlength="40" placeholder="+56 9 ..."></label>
+          <label>Correo<input name="contacto_email" type="email" maxlength="160"></label>
+        </div>
+        <h2>Campaña</h2>
+        <div class="grid2 campos">
+          <label>Enlace público de la app<input name="url_publica" maxlength="300" placeholder="https://arbol116.onrender.com"></label>
+          <label>Correo que recibe los avisos de inscripción<input name="correo_notificaciones" type="email" maxlength="160"></label>
+          <label class="sw"><input type="checkbox" name="campana_abierta"> Inscripciones abiertas</label>
+          <label class="sw"><input type="checkbox" name="permitir_incompletas"> Permitir apadrinar fichas aún incompletas</label>
+        </div>
+        <p class="nota" id="cfg-correo"></p>
+        <div class="acc"><button class="btn prim" type="submit">Guardar cambios</button><span class="ok" id="cfg-ok" hidden>Guardado ✓</span></div>
+      </form>
+
+      <div class="grid2">
+        <form id="f-clave" class="card">
+          <h2>Cambiar mi contraseña</h2>
+          <label>Contraseña actual<input name="actual" type="password" autocomplete="current-password" required></label>
+          <label>Nueva contraseña (mín. 10 caracteres)<input name="nueva" type="password" autocomplete="new-password" minlength="10" required></label>
+          <div class="acc"><button class="btn prim" type="submit">Actualizar</button><span class="ok" id="clave-msg" hidden></span></div>
+        </form>
+        <div class="card">
+          <h2>Administradores autorizados</h2>
+          <ul class="lista" id="usuarios"></ul>
+          <form id="f-usuario" class="en-linea">
+            <input name="usuario" placeholder="nuevo usuario" aria-label="Nuevo usuario" required>
+            <input name="clave" type="password" placeholder="contraseña (10+)" aria-label="Contraseña" autocomplete="new-password" required>
+            <button class="btn sec" type="submit">Agregar</button>
+          </form>
+          <p class="msg-error" id="usr-error" hidden></p>
+        </div>
+      </div>
+      <div class="card qr-card">
+        <img src="api/qr.svg" alt="Código QR del árbol" width="140" height="140" id="cfg-qr">
+        <div><h2>Código QR para difusión</h2><p class="nota">Apunta al enlace público configurado arriba.</p><a class="btn sec" href="api/qr.png" download>Descargar QR (PNG)</a></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Editar niño -->
+<dialog id="d-nino" class="dlg">
+  <form id="f-nino" method="dialog">
+    <h2>Ficha del niño N° <span id="dn-num"></span></h2>
+    <p class="nota aviso-priv">Solo nombre de pila o seudónimo autorizado. Sin apellidos, RUT, domicilio ni fotos.</p>
+    <div class="grid2 campos">
+      <label>Nombre de pila o seudónimo<input name="nombre" maxlength="80"></label>
+      <label>Edad<input name="edad" maxlength="20" placeholder="Ej: 7"></label>
+      <label class="ancho">Regalo deseado<input name="regalo" maxlength="200"></label>
+      <label class="ancho">Gustos e intereses<textarea name="gustos" rows="2" maxlength="500"></textarea></label>
+      <label>Talla ropa / calzado<input name="talla" maxlength="60" placeholder="Ej: polera 10 · zapatilla 32"></label>
+      <label>Información complementaria<textarea name="info" rows="2" maxlength="600"></textarea></label>
+    </div>
+    <p class="msg-error" id="dn-error" hidden></p>
+    <div class="acc"><button class="btn ghost-d" value="cancel" type="button" id="dn-cancelar">Cancelar</button><button class="btn prim" type="submit" value="ok">Guardar ficha</button></div>
+  </form>
+</dialog>
+
+<!-- Confirmación de acciones -->
+<dialog id="d-conf" class="dlg chico">
+  <form method="dialog">
+    <h2 id="dc-titulo"></h2>
+    <p id="dc-texto"></p>
+    <label id="dc-nota-l">Nota interna (opcional)<input id="dc-nota" maxlength="300"></label>
+    <div class="acc"><button class="btn ghost-d" value="no">Volver</button><button class="btn prim" value="si" id="dc-si">Confirmar</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/admin.js"></script>
+</body>
+</html>

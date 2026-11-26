@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Árbol de los 116 Sueños</title>
+<meta name="description" content="Esta Navidad, cada esfera guarda un sueño. Elige una y conviértete en la magia que ilumine la Navidad de un niño.">
+<meta property="og:title" content="El Árbol de los 116 Sueños">
+<meta property="og:description" content="Elige una esfera y apadrina el sueño navideño de un niño.">
+<meta name="theme-color" content="#0f1d33">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<a class="saltar" href="#arbol">Ir al árbol</a>
+
+<!-- Paisaje de fondo (ilustración original) -->
+<div class="paisaje" aria-hidden="true">
+  <svg id="paisaje" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice"></svg>
+</div>
+<canvas id="nieve" aria-hidden="true"></canvas>
+
+<header class="cabecera">
+  <div class="org" id="org" hidden><img id="org-logo" alt="" hidden><span id="org-nombre"></span></div>
+  <h1>El Árbol de los <span class="cifra">116</span> Sueños</h1>
+  <p class="sub">Esta Navidad, cada esfera guarda un sueño. Elige una y conviértete en la magia que ilumine la Navidad de un niño.</p>
+</header>
+
+<main>
+  <section class="progreso papel" aria-labelledby="t-progreso">
+    <h2 id="t-progreso" class="vh">Avance de la campaña</h2>
+    <div class="cifras" id="cifras">
+      <div class="cifra-box"><b data-k="total">116</b><span>Total de niños</span></div>
+      <div class="cifra-box c-rojo"><b data-k="disponible">–</b><span>Disponibles</span></div>
+      <div class="cifra-box c-amarillo"><b data-k="pendiente">–</b><span>Pendientes</span></div>
+      <div class="cifra-box c-verde"><b data-k="apadrinado">–</b><span>Apadrinados</span></div>
+      <div class="cifra-box c-oro"><b data-k="recibido">–</b><span>Regalos recibidos</span></div>
+      <div class="cifra-box c-avance"><b data-k="avance">–</b><span>Avance</span></div>
+    </div>
+    <div class="guirnalda" role="progressbar" aria-label="Niños apadrinados" aria-valuemin="0" aria-valuemax="116" aria-valuenow="0" id="barra">
+      <svg class="cable" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 Q 125 44 250 18 T 500 18 T 750 18 T 1000 14" /></svg>
+      <div class="ampolletas" id="ampolletas"></div>
+    </div>
+    <p class="estado-vivo" id="vivo"><span class="punto"></span> Actualizado en tiempo real</p>
+  </section>
+
+  <div class="completo-banner" id="completo" hidden>
+    <p>¡116 sueños, 116 sonrisas, una Navidad inolvidable!</p>
+  </div>
+
+  <section class="zona-arbol" id="arbol" aria-labelledby="t-arbol">
+    <h2 id="t-arbol" class="vh">Árbol de esferas</h2>
+    <div class="herramientas">
+      <form class="buscador" id="buscador" role="search">
+        <label for="buscar-num" class="vh">Buscar esfera por número</label>
+        <input id="buscar-num" type="number" inputmode="numeric" min="1" max="116" placeholder="N° 1–116">
+        <button type="submit" class="btn btn-sec">Buscar</button>
+      </form>
+      <label class="interruptor"><input type="checkbox" id="solo-disp"><span class="pista"></span> Solo disponibles</label>
+    </div>
+    <ul class="leyenda" aria-label="Significado de los colores">
+      <li><i class="bola e-disponible"></i>Disponible</li>
+      <li><i class="bola e-pendiente"></i>Pendiente de confirmación</li>
+      <li><i class="bola e-apadrinado"></i>Apadrinado</li>
+      <li><i class="bola e-recibido"></i>Regalo recibido</li>
+    </ul>
+    <div class="lienzo" id="lienzo">
+      <div class="escena" id="escena">
+        <svg id="svg-arbol" viewBox="0 0 1000 1130" role="group" aria-label="Árbol de Navidad con 116 esferas numeradas"></svg>
+      </div>
+      <canvas id="destellos" aria-hidden="true"></canvas>
+        <div class="zoom" role="group" aria-label="Zoom del árbol">
+        <button type="button" class="btn-ico" id="z-mas" aria-label="Acercar">+</button>
+        <button type="button" class="btn-ico" id="z-menos" aria-label="Alejar">−</button>
+        <button type="button" class="btn-ico" id="z-reset" aria-label="Ver árbol completo">⤢</button>
+        </div>
+      <p class="ayuda-zoom">Pellizca o usa + / − para acercar · arrastra para moverte</p>
+    </div>
+  </section>
+
+  <section class="mis papel" id="mis" hidden aria-labelledby="t-mis">
+    <h2 id="t-mis">Tus apadrinamientos en este dispositivo</h2>
+    <ul id="mis-lista"></ul>
+  </section>
+
+  <div class="dos-col">
+    <section class="info papel" aria-labelledby="t-info">
+      <h2 id="t-info">Entrega de regalos</h2>
+      <dl>
+        <dt>Fecha límite</dt><dd id="i-fecha">Por definir</dd>
+        <dt>Lugar de entrega</dt><dd id="i-lugar">Por definir</dd>
+      </dl>
+      <p id="i-extra" class="nota" hidden></p>
+      <h3>Contacto de la organización</h3>
+      <div id="i-contacto" class="contacto">La organización publicará sus datos de contacto pronto.</div>
+    </section>
+
+    <section class="compartir papel" aria-labelledby="t-comp">
+      <h2 id="t-comp">Comparte la magia</h2>
+      <p>Mientras más personas conozcan el árbol, más esferas se iluminan.</p>
+      <div class="botones-comp">
+        <a class="btn btn-wa" id="comp-wa" href="#" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+        <button type="button" class="btn btn-sec" id="comp-copiar">Copiar enlace para Instagram</button>
+      </div>
+      <div class="qr">
+        <img src="api/qr.svg" alt="Código QR con el enlace al Árbol de los 116 Sueños" width="148" height="148" id="qr-img">
+        <div><p>Escanea o descarga el código QR para afiches y redes.</p><a class="enlace" href="api/qr.png" download>Descargar QR (PNG)</a></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="pie">
+  <p class="frase">Porque la verdadera magia de la Navidad comienza cuando compartimos con los demás.</p>
+  <p class="legal">Protegemos la privacidad de los niños: solo publicamos nombre de pila o seudónimo autorizado. · <a href="admin">Acceso organizadores</a></p>
+</footer>
+
+<!-- Ficha del niño / formulario / confirmación -->
+<dialog id="modal" class="modal" aria-labelledby="m-titulo">
+  <div class="tarjeta">
+    <button type="button" class="cerrar" id="m-cerrar" aria-label="Cerrar">×</button>
+    <div class="tarjeta-cabeza" id="m-cabeza">
+      <svg class="adorno" viewBox="0 0 120 120" aria-hidden="true"><use href="#esfera-grande"/></svg>
+      <div>
+        <p class="kicker">Esfera</p>
+        <h2 id="m-titulo">N° <span id="m-num"></span></h2>
+        <p class="etiqueta" id="m-estado"></p>
+      </div>
+    </div>
+
+    <!-- Paso 1: ficha -->
+    <div class="paso" id="paso-ficha">
+      <dl class="ficha" id="m-ficha"></dl>
+      <p class="aviso" id="m-aviso" hidden></p>
+      <button type="button" class="btn btn-prim grande" id="btn-apadrinar">¡Quiero apadrinar este sueño!</button>
+    </div>
+
+    <!-- Paso 2: formulario -->
+    <form class="paso" id="paso-form" hidden novalidate>
+      <p class="intro-form">Estás apadrinando al niño <b>N° <span class="f-num"></span></b>. Completa tus datos para reservar su esfera.</p>
+      <div class="campo"><label for="f-nombre">Nombre completo</label><input id="f-nombre" name="nombre" autocomplete="name" required maxlength="120"><small class="err" data-e="nombre"></small></div>
+      <div class="fila2">
+        <div class="campo"><label for="f-tel">Teléfono o WhatsApp</label><input id="f-tel" name="telefono" type="tel" autocomplete="tel" placeholder="+56 9 1234 5678" required maxlength="30"><small class="err" data-e="telefono"></small></div>
+        <div class="campo"><label for="f-email">Correo electrónico</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="160"><small class="err" data-e="email"></small></div>
+      </div>
+      <div class="campo"><label for="f-nino">Número del niño</label><input id="f-nino" name="nino" readonly></div>
+      <div class="campo"><label for="f-regalo">Regalo que te comprometes a entregar</label><input id="f-regalo" name="regalo" required maxlength="200"><small class="err" data-e="regalo"></small></div>
+      <div class="campo"><label for="f-obs">Observaciones <span class="opc">(opcional)</span></label><textarea id="f-obs" name="observaciones" rows="2" maxlength="600"></textarea></div>
+      <input type="text" name="sitio_web" class="trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="check"><input type="checkbox" name="compromiso" id="f-comp"><span>Me comprometo a entregar el regalo navideño correspondiente al niño seleccionado, respetando las fechas y condiciones establecidas por la organización.</span></label>
+      <small class="err" data-e="compromiso"></small>
+      <label class="check"><input type="checkbox" name="consentimiento" id="f-cons"><span>Autorizo a la organización a usar mis datos personales (nombre, teléfono y correo) exclusivamente para coordinar la entrega del regalo de esta campaña, conforme a la normativa chilena de protección de datos personales. Mis datos solo serán visibles para los administradores.</span></label>
+      <small class="err" data-e="consentimiento"></small>
+      <p class="aviso error" id="f-error" hidden role="alert"></p>
+      <div class="acciones">
+        <button type="button" class="btn btn-sec" id="btn-volver">Volver a la ficha</button>
+        <button type="submit" class="btn btn-prim" id="btn-confirmar">Confirmar mi apadrinamiento</button>
+      </div>
+    </form>
+
+    <!-- Paso 3: confirmación -->
+    <div class="paso exito" id="paso-ok" hidden>
+      <h2 class="titulo-ok">¡Acabas de iluminar un sueño!</h2>
+      <p>Gracias por convertirte en parte de esta historia. Tu generosidad hará que esta Navidad sea especial para un niño.</p>
+      <dl class="ficha" id="ok-datos"></dl>
+      <p class="nota" id="ok-nota">Tu inscripción quedó <b>pendiente de confirmación</b>: la organización la revisará y te contactará.</p>
+      <div class="acciones col">
+        <a class="btn btn-prim" id="ok-pdf" href="#" download>Descargar comprobante (PDF)</a>
+        <button type="button" class="btn btn-sec" id="ok-mail" hidden>Enviar comprobante a mi correo</button>
+        <p class="nota" id="ok-mail-msg" hidden role="status"></p>
+        <a class="btn btn-wa" id="ok-wa" href="#" target="_blank" rel="noopener">Invitar a otros por WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/escena.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
