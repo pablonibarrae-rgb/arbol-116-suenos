@@ -1,4 +1,4 @@
-/* Panel de administración — El Árbol de los 116 Sueños */
+/* Panel de administración — El Árbol de los Milagros */
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -94,7 +94,7 @@
     $('#avance-fill').style.width = (listos / 116) * 100 + '%';
     const pend = D.inscripciones.filter((i) => i.estado === 'pendiente');
     const badge = $('#badge-pend'); badge.hidden = !pend.length; badge.textContent = pend.length;
-    document.title = (pend.length ? `(${pend.length}) ` : '') + 'Panel · Árbol 116 Sueños';
+    document.title = (pend.length ? `(${pend.length}) ` : '') + 'Panel · Árbol de los Milagros';
     $('#r-pend').innerHTML = pend.length ? pend.map((i) => `<li><div><b>N° ${i.nino}</b> · ${esc(i.nombre)}<small>${esc(i.regalo)} · ${fecha(i.creado)}</small></div>
       <div class="mini-acc"><button class="btn prim mini" data-acc="confirmar" data-id="${i.id}">Confirmar</button><button class="btn ghost-d mini" data-acc="cancelar" data-id="${i.id}">Cancelar</button></div></li>`).join('')
       : '<li class="vacio">No hay inscripciones esperando confirmación.</li>';

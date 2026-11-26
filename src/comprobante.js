@@ -6,7 +6,7 @@ const C = { noche: '#14233b', verde: '#1f5a3d', oro: '#c9962b', rojo: '#b3282d',
 
 function generar(aj, ins) {
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: 'A5', margin: 36, info: { Title: `Comprobante ${ins.codigo}`, Author: aj.org_nombre || 'El Árbol de los 116 Sueños' } });
+    const doc = new PDFDocument({ size: 'A5', margin: 36, info: { Title: `Comprobante ${ins.codigo}`, Author: aj.org_nombre || 'El Árbol de los Milagros' } });
     const partes = []; doc.on('data', (b) => partes.push(b)); doc.on('end', () => resolve(Buffer.concat(partes))); doc.on('error', reject);
     const W = doc.page.width, H = doc.page.height;
 
@@ -32,7 +32,7 @@ function generar(aj, ins) {
       try { doc.image(Buffer.from(aj.logo.split(',')[1], 'base64'), 36, 30, { fit: [54, 54] }); xTitulo = 100; } catch (_) {}
     }
     doc.fillColor('#f6e7b0').font('Helvetica').fontSize(9).text((aj.org_nombre || '').toUpperCase(), xTitulo, 34, { width: W - xTitulo - 110 });
-    doc.fillColor('#ffffff').font('Times-Bold').fontSize(19).text('El Árbol de los 116 Sueños', xTitulo, 50, { width: W - xTitulo - 110 });
+    doc.fillColor('#ffffff').font('Times-Bold').fontSize(19).text('El Árbol de los Milagros', xTitulo, 50, { width: W - xTitulo - 110 });
     doc.fillColor('#d9e4dc').font('Times-Italic').fontSize(11).text('Comprobante de apadrinamiento', xTitulo, 76);
 
     let y = 140;

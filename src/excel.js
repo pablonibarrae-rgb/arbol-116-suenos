@@ -21,14 +21,14 @@ function estilizar(ws) {
 
 async function exportar(ninos, inscripciones, aj) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'El Árbol de los 116 Sueños';
+  wb.creator = 'El Árbol de los Milagros';
   const activa = new Map(inscripciones.filter((i) => i.estado !== 'cancelada').map((i) => [i.nino, i]));
 
   const r = wb.addWorksheet('Resumen');
   const cuenta = (e) => ninos.filter((n) => n.estado === e).length;
   r.columns = [{ width: 34 }, { width: 18 }];
   r.addRows([
-    ['El Árbol de los 116 Sueños', aj.org_nombre || ''],
+    ['El Árbol de los Milagros', aj.org_nombre || ''],
     ['Exportado', new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago' })],
     [], ['Total de niños', ninos.length], ['Disponibles', cuenta('disponible')], ['Inscripciones pendientes', cuenta('pendiente')],
     ['Apadrinados (confirmados)', cuenta('apadrinado')], ['Regalos recibidos', cuenta('recibido')],

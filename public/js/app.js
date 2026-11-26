@@ -1,4 +1,4 @@
-/* El Árbol de los 116 Sueños — lógica de la página pública */
+/* El Árbol de los Milagros — lógica de la página pública */
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -177,7 +177,7 @@
     if (cf.contacto_email) partes.push(`<p>Correo: <a href="mailto:${esc(cf.contacto_email)}">${esc(cf.contacto_email)}</a></p>`);
     cont.innerHTML = partes.length ? partes.join('') : 'La organización publicará sus datos de contacto pronto.';
     const url = urlPublica();
-    $('#comp-wa').href = 'https://wa.me/?text=' + encodeURIComponent(`🎄 El Árbol de los 116 Sueños: cada esfera guarda el sueño navideño de un niño. Elige una y apadrina su regalo 👉 ${url}`);
+    $('#comp-wa').href = 'https://wa.me/?text=' + encodeURIComponent(`🎄 El Árbol de los Milagros: cada esfera guarda el sueño navideño de un niño. Elige una y apadrina su regalo 👉 ${url}`);
     $('#ok-wa').href = $('#comp-wa').href;
   }
   const urlPublica = () => estado.config.url_publica || location.origin + location.pathname.replace(/index\.html$/, '');

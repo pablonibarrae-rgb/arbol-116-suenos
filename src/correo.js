@@ -19,7 +19,7 @@ function tx() {
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function remitente(aj) {
-  const nombre = (aj.org_nombre || 'El Árbol de los 116 Sueños').replace(/"/g, '');
+  const nombre = (aj.org_nombre || 'El Árbol de los Milagros').replace(/"/g, '');
   return `"${nombre}" <${process.env.SMTP_FROM || process.env.SMTP_USER}>`;
 }
 
@@ -34,7 +34,7 @@ async function enviarComprobante(aj, ins, pdf) {
     <p style="font-size:14px;color:#5b6b60">Contacto: ${esc([aj.contacto_nombre, aj.contacto_telefono, aj.contacto_email].filter(Boolean).join(' · ') || 'la organización')}</p>
     <p style="font-size:13px;color:#8a7d5c;font-style:italic">Porque la verdadera magia de la Navidad comienza cuando compartimos con los demás.</p></div>`;
   await t.sendMail({
-    from: remitente(aj), to: ins.email, subject: `Comprobante ${ins.codigo} · El Árbol de los 116 Sueños`, html,
+    from: remitente(aj), to: ins.email, subject: `Comprobante ${ins.codigo} · El Árbol de los Milagros`, html,
     attachments: pdf ? [{ filename: `comprobante-${ins.codigo}.pdf`, content: pdf }] : []
   });
 }
@@ -52,7 +52,7 @@ async function avisarAdmin(aj, ins, urlPanel) {
 
 async function prueba(aj, para) {
   const t = tx(); if (!t) throw new Error('Correo no configurado');
-  await t.sendMail({ from: remitente(aj), to: para, subject: 'Prueba de correo · El Árbol de los 116 Sueños', text: 'El correo de la campaña está funcionando correctamente.' });
+  await t.sendMail({ from: remitente(aj), to: para, subject: 'Prueba de correo · El Árbol de los Milagros', text: 'El correo de la campaña está funcionando correctamente.' });
 }
 
 module.exports = { configurado, enviarComprobante, avisarAdmin, prueba };

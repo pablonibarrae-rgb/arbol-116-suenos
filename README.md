@@ -1,4 +1,4 @@
-# 🎄 El Árbol de los 116 Sueños
+# 🎄 El Árbol de los Milagros
 
 Aplicación web para gestionar una campaña solidaria de Navidad: 116 esferas en un árbol ilustrado, cada una es un niño que se puede apadrinar. Funciona en celulares, tablets y computadores, solo con un enlace (sin instalar nada).
 

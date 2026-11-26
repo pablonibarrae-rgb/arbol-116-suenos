@@ -1,5 +1,5 @@
 'use strict';
-// El Árbol de los 116 Sueños — servidor
+// El Árbol de los Milagros — servidor
 const express = require('express');
 const path = require('path');
 const crypto = require('crypto');
@@ -450,5 +450,5 @@ app.use((err, req, res, _next) => {
     }
     await db.run('INSERT INTO admins (usuario, hash, creado) VALUES (?,?,?)', [usuario, U.hashPassword(clave), new Date().toISOString()]);
   }
-  app.listen(PORT, () => console.log(`🎄 El Árbol de los 116 Sueños en http://localhost:${PORT}  (base de datos: ${db.tipo})`));
+  app.listen(PORT, () => console.log(`🎄 El Árbol de los Milagros en http://localhost:${PORT}  (base de datos: ${db.tipo})`));
 })().catch((e) => { console.error('No se pudo iniciar:', e); process.exit(1); });
