@@ -8,96 +8,28 @@
   // ---------- Escena ----------
   Escena.pintarPaisaje($('#paisaje'));
   Escena.iniciarNieve($('#nieve'));
-  const { mapa: esferas, pos } = Escena.crearArbol($('#svg-arbol'));
-  const destellos = Escena.crearDestellos($('#destellos'));
   const svgArbol = $('#svg-arbol');
-
-  // ---------- Zoom y desplazamiento ----------
-  const lienzo = $('#lienzo'), escena = $('#escena');
-  const vista = { s: 1, x: 0, y: 0 };
-  const MAX = 4.5;
-  function limitar() {
-    const W = lienzo.clientWidth, H = lienzo.clientHeight;
-    const w = escena.offsetWidth * vista.s, h = escena.offsetHeight * vista.s;
-    const m = vista.s > 1.02 ? 40 : 0;
-    const bx = Math.max(0, (w - W) / 2 + m), by = Math.max(0, (h - H) / 2 + m);
-    vista.x = Math.max(-bx, Math.min(bx, vista.x));
-    vista.y = Math.max(-by, Math.min(by, vista.y));
+  const lienzo = $('#lienzo');
+  const destellos = Escena.crearDestellos($('#destellos'));
+  let esferas = new Map(), modoArbol = '';
+  // Árbol fijo (sin zoom): en celular usa una distribución más angosta con esferas más grandes.
+  function dibujarArbol() {
+    const modo = innerWidth < 640 ? 'angosto' : 'ancho';
+    if (modo === modoArbol) return;
+    modoArbol = modo;
+    const r = Escena.crearArbol(svgArbol, modo);
+    esferas = r.mapa;
+    lienzo.style.aspectRatio = `${r.G.VBW} / ${r.G.VBH}`;
+    if (estado.ninos.length) pintar();
   }
-  function aplicar(anim) {
-    limitar();
-    escena.style.transition = anim && !Escena.reducido ? 'transform .45s cubic-bezier(.2,.7,.2,1)' : 'none';
-    escena.style.transform = `translate(${vista.x}px, ${vista.y}px) scale(${vista.s})`;
-    lienzo.classList.toggle('acercado', vista.s > 1.05);
-  }
-  // zoom manteniendo fijo el punto (px, py) relativo al centro del lienzo
-  function zoomEn(nuevo, px = 0, py = 0, anim) {
-    nuevo = Math.max(1, Math.min(MAX, nuevo));
-    const k = nuevo / vista.s;
-    vista.x = px - (px - vista.x) * k; vista.y = py - (py - vista.y) * k; vista.s = nuevo;
-    aplicar(anim);
-  }
-  const centroRel = (cx, cy) => { const r = lienzo.getBoundingClientRect(); return [cx - r.left - r.width / 2, cy - r.top - r.height / 2]; };
-  $('#z-mas').onclick = () => zoomEn(vista.s * 1.5, 0, 0, true);
-  $('#z-menos').onclick = () => zoomEn(vista.s / 1.5, 0, 0, true);
-  $('#z-reset').onclick = () => { vista.s = 1; vista.x = vista.y = 0; aplicar(true); };
-  lienzo.addEventListener('wheel', (e) => {
-    if (!e.ctrlKey && vista.s === 1) return; // deja hacer scroll a la página
-    e.preventDefault();
-    const [px, py] = centroRel(e.clientX, e.clientY);
-    zoomEn(vista.s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0025)), px, py);
-  }, { passive: false });
-
-  const punteros = new Map();
-  let arrastre = null, movido = false;
-  lienzo.addEventListener('pointerdown', (e) => {
-    punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    movido = false;
-    if (punteros.size === 2) {
-      const [a, b] = [...punteros.values()];
-      arrastre = { tipo: 'pinza', d: Math.hypot(a.x - b.x, a.y - b.y), s: vista.s, c: centroRel((a.x + b.x) / 2, (a.y + b.y) / 2) };
-    } else arrastre = { tipo: 'mover', x: e.clientX, y: e.clientY, vx: vista.x, vy: vista.y, tactil: e.pointerType !== 'mouse', sy: e.clientY };
-  });
-  lienzo.addEventListener('pointermove', (e) => {
-    if (!punteros.has(e.pointerId) || !arrastre) return;
-    punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (arrastre.tipo === 'pinza' && punteros.size === 2) {
-      const [a, b] = [...punteros.values()];
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
-      movido = true;
-      zoomEn(arrastre.s * (d / arrastre.d), arrastre.c[0], arrastre.c[1]);
-    } else if (arrastre.tipo === 'mover') {
-      const dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y;
-      if (!movido && Math.hypot(dx, dy) > 7) { movido = true; try { lienzo.setPointerCapture(e.pointerId); } catch (_) {} }
-      if (!movido) return;
-      if (vista.s <= 1.02 && arrastre.tactil) { window.scrollBy(0, arrastre.sy - e.clientY); arrastre.sy = e.clientY; return; }
-      vista.x = arrastre.vx + dx; vista.y = arrastre.vy + dy; aplicar();
-    }
-  });
-  const soltar = (e) => { punteros.delete(e.pointerId); if (punteros.size < 2 && arrastre?.tipo === 'pinza') arrastre = null; if (!punteros.size) arrastre = null; };
-  lienzo.addEventListener('pointerup', soltar);
-  lienzo.addEventListener('pointercancel', soltar);
-  addEventListener('resize', () => aplicar());
-
-  function enfocarEsfera(n, escala) {
-    const p = pos[n - 1]; if (!p) return;
-    const k = escalaBase(); // px por unidad del viewBox a escala 1
-    const ox = (p.x - 500) * k, oy = (p.y - 565) * k;
-    vista.s = Math.max(vista.s, escala || 2.6);
-    vista.x = -ox * vista.s; vista.y = -oy * vista.s;
-    aplicar(true);
-  }
+  dibujarArbol();
+  let tRes;
+  addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(dibujarArbol, 200); });
 
   // ---------- Selección de esferas ----------
-  function escalaBase() { return Math.min(lienzo.clientWidth / 1000, lienzo.clientHeight / 1130); }
-  function radioEnPantalla() { return 26 * escalaBase() * vista.s; }
   svgArbol.addEventListener('click', (e) => {
     const g = e.target.closest('.esfera'); if (!g) return;
-    if (movido) return;
-    const n = Number(g.dataset.n);
-    // En pantallas pequeñas, primero acerca la zona tocada
-    if (radioEnPantalla() < 15 && e.detail !== 0) { enfocarEsfera(n, 2.8); return; }
-    seleccionar(n);
+    seleccionar(Number(g.dataset.n));
   });
   svgArbol.addEventListener('keydown', (e) => {
     const g = e.target.closest('.esfera'); if (!g) return;
@@ -194,10 +126,10 @@
     e.preventDefault();
     const n = parseInt($('#buscar-num').value, 10);
     if (!(n >= 1 && n <= 116)) { toast('Ingresa un número entre 1 y 116.'); return; }
-    enfocarEsfera(n, Math.max(vista.s, lienzo.clientWidth < 600 ? 2.8 : 1.8));
     const g = esferas.get(n);
+    g.scrollIntoView({ behavior: Escena.reducido ? 'auto' : 'smooth', block: 'center' });
     g.classList.remove('buscada'); void g.getBBox(); g.classList.add('buscada');
-    setTimeout(() => seleccionar(n), Escena.reducido ? 0 : 500);
+    setTimeout(() => seleccionar(n), Escena.reducido ? 0 : 700);
   });
 
   // ---------- Modal ----------
@@ -364,5 +296,4 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) recargar(); });
 
   cargar().then(() => { pintarMis(); conectar(); }).catch(() => toast('No se pudo conectar con el servidor. Reintentando…') || setTimeout(() => location.reload(), 5000));
-  aplicar();
 })();

@@ -85,55 +85,83 @@
   }
 
   /* ------------------------- ÁRBOL ------------------------- */
-  const FILAS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 14]; // = 116
-  const SEP = 64, R = 26, Y0 = 232, DY = 60;
-  const hw = (y) => Math.min(496, 110 + (y - 230) * 0.53);
+  // Dos distribuciones de las 116 esferas: ancha (computador/tablet) y angosta (celular).
+  const DISENOS = {
+    ancho: { filas: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 14], SEP: 64, R: 26, DY: 60, niveles: 5 },
+    angosto: { filas: [2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 10], SEP: 66, R: 30, DY: 66, niveles: 6 }
+  };
 
-  function posiciones() {
-    const pos = []; let n = 1;
-    FILAS.forEach((c, k) => {
+  function geometria(modo) {
+    const D = DISENOS[modo];
+    const { filas, SEP, R, DY } = D;
+    const need = filas.map((c) => ((c - 1) / 2) * SEP + R + 22);
+    const n = filas.length, alto = (n - 1) * DY;
+    const b = (need[n - 1] - need[0]) / alto;
+    let a = need[0];
+    filas.forEach((_, k) => { a = Math.max(a, need[k] - b * k * DY); });
+    const APEX = 46;
+    const Y0 = Math.round(APEX + Math.min(a / b, 170));
+    const lastY = Y0 + alto;
+    const hw = (y) => Math.max(0, a + b * (y - Y0));
+    const bottomY = lastY + 54;
+    const VBW = Math.ceil(2 * (hw(bottomY) + 30) + 40);
+    const cx = VBW / 2;
+    const VBH = bottomY + 140;
+    const pos = []; let num = 1;
+    filas.forEach((c, k) => {
       const y = Y0 + k * DY;
-      for (let i = 0; i < c; i++) pos.push({ n: n++, x: 500 + (i - (c - 1) / 2) * SEP, y });
+      for (let i = 0; i < c; i++) pos.push({ n: num++, x: cx + (i - (c - 1) / 2) * SEP, y });
     });
-    return pos;
+    return { ...D, hw, Y0, lastY, bottomY, VBW, VBH, cx, APEX, pos };
   }
 
-  function nivel(top, bot) {
-    const w = Math.min(hw(bot) + 30, 498);
+  function nivel(G, top, bot) {
+    const { cx, hw } = G;
+    const w = hw(bot) + 30;
     const n = Math.max(4, Math.round(w / 42));
     let festones = '';
     for (let i = 0; i < n; i++) {
-      const x1 = 500 - w + (2 * w * i) / n, x2 = 500 - w + (2 * w * (i + 1)) / n;
+      const x1 = cx - w + (2 * w * i) / n, x2 = cx - w + (2 * w * (i + 1)) / n;
       festones += ` Q ${((x1 + x2) / 2).toFixed(1)} ${bot + 26} ${x2.toFixed(1)} ${bot}`;
     }
-    const cuerpo = `M500 ${top} Q ${500 - w * 0.42} ${top + (bot - top) * 0.6} ${500 - w} ${bot}${festones} Q ${500 + w * 0.42} ${top + (bot - top) * 0.6} 500 ${top}Z`;
-    const nieve = `M${500 - w} ${bot}${festones}`;
+    const cuerpo = `M${cx} ${top} Q ${cx - w * 0.42} ${top + (bot - top) * 0.6} ${cx - w} ${bot}${festones} Q ${cx + w * 0.42} ${top + (bot - top) * 0.6} ${cx} ${top}Z`;
+    const nieve = `M${cx - w} ${bot}${festones}`;
     return { cuerpo, nieve };
   }
 
-  function crearArbol(svg) {
-    const pos = posiciones();
-    const niveles = [[36, 330], [150, 500], [300, 680], [460, 850], [610, 1004]];
+  function crearArbol(svg, modo = 'ancho') {
+    const G = geometria(modo);
+    const { pos, R, cx, hw, APEX, bottomY, VBW, VBH } = G;
+    svg.setAttribute('viewBox', `0 0 ${VBW} ${VBH}`);
+    const span = bottomY - APEX, N = G.niveles;
+    const niveles = Array.from({ length: N }, (_, i) => {
+      const bot = APEX + (span * (i + 1)) / N;
+      const top = i === 0 ? APEX - 10 : APEX + (span * i) / N - (span / N) * 0.62;
+      return [top, bot];
+    });
     let cuerpo = '';
     niveles.slice().reverse().forEach(([t, b], i) => {
-      const { cuerpo: c, nieve } = nivel(t, b);
+      const { cuerpo: c, nieve } = nivel(G, t, b);
       cuerpo += `<path d="${c}" fill="url(#follaje${i % 2})"/><path d="${c}" fill="url(#luzLateral)"/>
         <path d="${nieve}" fill="none" stroke="#f6f1e4" stroke-width="10" stroke-linecap="round" opacity=".9"/>
         <path d="${nieve}" fill="none" stroke="#b9c9da" stroke-width="3" stroke-linecap="round" transform="translate(0 6)" opacity=".5"/>`;
     });
     // Guirnaldas de luces cálidas
-    const guirnaldas = [[300, 130], [470, 230], [640, 330], [810, 430]].map(([y, a]) =>
-      `<path class="cordel" d="M${500 - hw(y - 40) * 0.92} ${y - 40} Q 500 ${y + 40} ${500 + hw(y + 30) * 0.92} ${y + 30}" />`).join('');
+    const guirnaldas = [0.3, 0.47, 0.64, 0.81].map((f) => {
+      const y = APEX + span * f;
+      return `<path class="cordel" d="M${cx - hw(y - 40) * 0.92} ${y - 40} Q ${cx} ${y + 40} ${cx + hw(y + 30) * 0.92} ${y + 30}" />`;
+    }).join('');
 
     let regalos = '';
-    [[318, 1028, 92, 70, '#b3282d', '#f0c85c'], [420, 1050, 70, 56, '#f2ead8', '#c0333a'], [560, 1040, 86, 66, '#2f6b4d', '#f0c85c'],
-     [662, 1022, 78, 84, '#e1a93c', '#a32a2f'], [240, 1056, 64, 46, '#3c5d8a', '#f4efe2'], [748, 1052, 64, 48, '#a32a2f', '#f4efe2']].forEach(([x, y, w, h, c, cinta]) => {
-      regalos += `<g transform="translate(${x} ${y})"><ellipse cx="${w / 2}" cy="${h}" rx="${w * 0.62}" ry="8" fill="#8fa3b8" opacity=".35"/>
+    const k = modo === 'angosto' ? 0.62 : 1;
+    [[318, 92, 70, '#b3282d', '#f0c85c', 24], [420, 70, 56, '#f2ead8', '#c0333a', 46], [560, 86, 66, '#2f6b4d', '#f0c85c', 36],
+     [662, 78, 84, '#e1a93c', '#a32a2f', 18], [240, 64, 46, '#3c5d8a', '#f4efe2', 52], [748, 64, 48, '#a32a2f', '#f4efe2', 48]].forEach(([x, w, h, c, cinta, dy]) => {
+      const gx = cx + (x - 500) * k, gy = bottomY + dy;
+      regalos += `<g transform="translate(${gx} ${gy})"><ellipse cx="${w / 2}" cy="${h}" rx="${w * 0.62}" ry="8" fill="#8fa3b8" opacity=".35"/>
         <rect width="${w}" height="${h}" rx="4" fill="${c}"/><rect width="${w * 0.22}" height="${h}" fill="#000" opacity=".1"/>
         <rect x="${w / 2 - 6}" width="12" height="${h}" fill="${cinta}"/><rect y="${h * 0.35}" width="${w}" height="10" fill="${cinta}" opacity=".9"/>
         <path d="M${w / 2} 0 q -26 -22 -30 -4 q 6 10 30 4 q 26 -22 30 -4 q -6 10 -30 4" fill="${cinta}"/></g>`;
     });
-
     const esferas = pos.map((p) => `
       <g class="esfera e-disponible" data-n="${p.n}" tabindex="0" role="button" aria-label="Esfera ${p.n}" transform="translate(${p.x} ${p.y})">
         <circle class="halo" r="${R + 12}"/>
@@ -161,13 +189,13 @@
         <feDisplacementMap in="SourceGraphic" in2="r" scale="9" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
     </defs>
-    <ellipse class="aura" cx="500" cy="560" rx="520" ry="560" fill="url(#aura)"/>
-    <ellipse cx="500" cy="1085" rx="470" ry="44" fill="#f3efe6" opacity=".92"/>
-    <rect x="466" y="985" width="68" height="70" rx="6" fill="#5a3b2a"/><rect x="466" y="985" width="22" height="70" fill="#000" opacity=".18"/>
+    <ellipse class="aura" cx="${cx}" cy="${(APEX + bottomY) / 2}" rx="${VBW * 0.52}" ry="${(bottomY - APEX) * 0.62}" fill="url(#aura)"/>
+    <ellipse cx="${cx}" cy="${bottomY + 82}" rx="${VBW * 0.47}" ry="44" fill="#f3efe6" opacity=".92"/>
+    <rect x="${cx - 34}" y="${bottomY - 20}" width="68" height="70" rx="6" fill="#5a3b2a"/><rect x="${cx - 34}" y="${bottomY - 20}" width="22" height="70" fill="#000" opacity=".18"/>
     <g filter="url(#acuarelaArbol)">${cuerpo}</g>
     <g class="guirnaldas">${guirnaldas}</g>
     <g class="lucecitas"></g>
-    <g class="estrella" transform="translate(500 34)">
+    <g class="estrella" transform="translate(${cx} ${APEX - 8})">
       <circle class="estrella-halo" r="70" fill="url(#aura)"/>
       <g class="rayos">${Array.from({ length: 8 }, (_, i) => `<rect x="-2" y="-64" width="4" height="30" rx="2" transform="rotate(${i * 45})"/>`).join('')}</g>
       <path d="M0 -36 L10 -11 L37 -11 L15 5 L23 32 L0 16 L-23 32 L-15 5 L-37 -11 L-10 -11Z" fill="#ffd45c" stroke="#fff2b8" stroke-width="3" stroke-linejoin="round"/>
@@ -190,7 +218,7 @@
 
     const mapa = new Map();
     svg.querySelectorAll('.esfera').forEach((g) => mapa.set(Number(g.dataset.n), g));
-    return { mapa, pos };
+    return { mapa, pos, G };
   }
 
   /* ------------------------- NIEVE ------------------------- */
